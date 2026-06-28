@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuRead AI — OCR + LLM Document Intelligence</title>
+  <style>
+    :root{
+      --bg:#070811; --surface:#111322; --surface2:#171a2e; --line:#2b3151;
+      --text:#f8fafc; --muted:#9aa4bf; --brand:#7c3aed; --brand2:#06b6d4;
+      --good:#22c55e; --warn:#f59e0b; --bad:#fb7185; --white:#fff;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,Segoe UI,system-ui,sans-serif;background:radial-gradient(circle at top left,#1d1648 0,#070811 36%,#05060b 100%);color:var(--text);min-height:100vh;padding:28px}
+    .app{max-width:1280px;margin:auto}
+    .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-bottom:22px;align-items:stretch}
+    @media(max-width:900px){.hero,.workspace{grid-template-columns:1fr!important}}
+    .glass{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 80px rgba(0,0,0,.35);border-radius:28px}
+    .hero-main{padding:34px;position:relative;overflow:hidden}.hero-main:after{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand2));filter:blur(18px);opacity:.35}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;color:#c4b5fd;background:rgba(124,58,237,.16);border:1px solid rgba(124,58,237,.35);padding:8px 13px;border-radius:999px;font-weight:700;font-size:.82rem;margin-bottom:16px}
+    h1{font-size:3.05rem;line-height:1.02;letter-spacing:-1.2px;margin-bottom:14px}.grad{background:linear-gradient(90deg,#c4b5fd,#67e8f9,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .subtitle{color:#c7d2fe;max-width:720px;line-height:1.65;font-size:1.05rem;margin-bottom:22px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{border:0;border-radius:16px;padding:13px 18px;font-weight:850;cursor:pointer;color:white;transition:.2s transform,.2s opacity}.btn:hover{transform:translateY(-1px);opacity:.94}.btn-primary{background:linear-gradient(90deg,var(--brand),#fb8500)}.btn-soft{background:#24283f;color:#dbeafe;border:1px solid #343b61}
+    .hero-side{padding:24px}.use-title{font-size:1rem;color:#c4b5fd;margin-bottom:14px;font-weight:850}.use-grid{display:grid;gap:12px}.use{background:rgba(7,8,17,.52);border:1px solid #2c3355;border-radius:18px;padding:16px}.use b{display:block;margin-bottom:5px}.use p{color:var(--muted);font-size:.88rem;line-height:1.45}
+    .workspace{display:grid;grid-template-columns:430px 1fr;gap:22px;align-items:start}.card{padding:24px}.section-title{display:flex;gap:10px;align-items:center;color:#d8b4fe;font-size:1rem;font-weight:900;margin-bottom:14px}.step{width:28px;height:28px;border-radius:10px;background:rgba(124,58,237,.25);display:grid;place-items:center;color:#ddd;font-size:.85rem}
+    .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}.tab{padding:16px;border-radius:18px;background:#14172a;border:1px solid #2b3151;color:#b9c0d9;text-align:left;cursor:pointer}.tab strong{display:block;font-size:1rem;color:#f8fafc}.tab span{font-size:.78rem;color:#8f9ab7}.tab.active{border-color:#8b5cf6;background:linear-gradient(135deg,rgba(124,58,237,.55),rgba(6,182,212,.16))}
+    .upload{border:2px dashed rgba(139,92,246,.42);background:rgba(7,8,17,.44);border-radius:24px;padding:30px 20px;text-align:center;cursor:pointer;margin-bottom:14px}.upload:hover,.upload.drag{border-color:#22d3ee;background:rgba(6,182,212,.08)}.upload input{display:none}.upload-icon{font-size:2.7rem;margin-bottom:10px}.upload h3{font-size:1rem}.hint{color:var(--muted);font-size:.86rem;line-height:1.5;margin-top:7px}
+    .preview{display:none;background:#090b16;border:1px solid #2b3151;border-radius:20px;padding:10px;margin:12px 0}.preview img{width:100%;max-height:260px;object-fit:contain;border-radius:14px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+    label{display:block;color:#aeb8d6;font-size:.82rem;font-weight:700;margin:12px 0 6px}select,input{width:100%;background:#0b0d19;color:white;border:1px solid #303756;border-radius:14px;padding:12px;outline:none}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{display:flex;gap:10px;align-items:flex-start;color:#d6def8;font-size:.88rem;line-height:1.4;margin-top:14px}.check input{width:auto;margin-top:3px}
+    canvas{display:none;background:#000;border:2px solid #8b5cf6;border-radius:16px;width:100%;height:190px;touch-action:none;margin:12px 0}.status{min-height:28px;margin-top:12px;color:#fbbf24;font-size:.9rem}.error{color:var(--bad)}.ok{color:var(--good)}.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin-right:8px;vertical-align:-2px}@keyframes spin{to{transform:rotate(360deg)}}
+    .tips{margin-top:18px;background:#0b0d19;border:1px solid #29304e;border-radius:20px;padding:16px}.tips h4{color:#fde68a;margin-bottom:8px}.tips li{margin-left:18px;color:#aeb8d6;font-size:.84rem;line-height:1.55}
+    .result{display:none}.result-head{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:16px}.quality{height:10px;background:#0b0d19;border-radius:999px;overflow:hidden;border:1px solid #27304d;margin-top:6px}.quality>div{height:100%;background:linear-gradient(90deg,var(--bad),var(--warn),var(--good));width:0%}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}@media(max-width:700px){.summary{grid-template-columns:1fr 1fr}}
+    .metric{background:#0b0d19;border:1px solid #2b3151;border-radius:18px;padding:16px}.metric .num{font-size:1.55rem;font-weight:950;color:#c4b5fd}.metric .lbl{font-size:.78rem;color:#8f9ab7;margin-top:5px}.tabs2{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.pill{background:#14172a;border:1px solid #2f3658;border-radius:999px;padding:10px 14px;font-size:.84rem;color:#c7d2fe;cursor:pointer}.pill.active{background:linear-gradient(90deg,#6d45d9,#2563eb);color:#fff}
+    .panel{display:none}.panel.active{display:block}textarea{width:100%;min-height:280px;background:#080a14;color:#f8fafc;border:1px solid #2b3151;border-radius:18px;padding:16px;line-height:1.6;font-family:Consolas,ui-monospace,monospace;resize:vertical}.annotated{width:100%;max-height:590px;object-fit:contain;background:#090b16;border:1px solid #2b3151;border-radius:18px}.lines{display:grid;gap:10px}.line{background:#0b0d19;border-left:4px solid #22d3ee;border-radius:14px;padding:12px;color:#e5e7eb}.chips{display:flex;gap:9px;flex-wrap:wrap}.chip{background:#0b0d19;border:1px solid #33405f;border-radius:14px;padding:10px 13px;color:#e5e7eb}.chip.low{border-color:#fb7185;color:#fecdd3}.bigNumber{text-align:center;font-size:4rem;color:#c4b5fd;font-weight:950;letter-spacing:4px;margin:14px 0}.words{text-align:center;color:#fbbf24;margin-bottom:16px;font-style:italic}
+  </style>
+</head>
+<body>
+<div class="app">
+  <section class="hero">
+    <div class="hero-main glass">
+      <div class="eyebrow">⚡ ML Product Demo · OCR + LLM</div>
+      <h1>Turn messy documents into <span class="grad">usable text</span>.</h1>
+      <p class="subtitle">DocuRead AI extracts paragraphs and numeric fields from document images, highlights uncertain words, shows annotated proof, and optionally cleans OCR mistakes using a local LLM.</p>
+      <div class="hero-actions"><button class="btn btn-primary" onclick="document.getElementById('file').click()">Upload document</button><button class="btn btn-soft" onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})">View output area</button></div>
+    </div>
+    <aside class="hero-side glass">
+      <div class="use-title">Built for realistic document workflows</div>
+      <div class="use-grid">
+        <div class="use"><b>📄 Paragraph OCR</b><p>Question papers, notes, scanned pages, forms and invoice text.</p></div>
+        <div class="use"><b>🔢 Numeric OCR</b><p>Amounts, roll numbers, IDs, meter readings and cheque values.</p></div>
+        <div class="use"><b>✅ Human review</b><p>Confidence scores and red flags reveal what needs checking.</p></div>
+      </div>
+    </aside>
+  </section>
+
+  <main class="workspace">
+    <section class="card glass">
+      <div class="section-title"><span class="step">1</span> Choose OCR mode</div>
+      <div class="mode-tabs">
+        <div class="tab active" id="tab-doc" onclick="setMode('doc')"><strong>📄 Paragraph OCR</strong><span>For pages, questions, notes</span></div>
+        <div class="tab" id="tab-num" onclick="setMode('num')"><strong>🔢 Numeric OCR</strong><span>For amounts and digit fields</span></div>
+      </div>
+
+      <div class="section-title"><span class="step">2</span> Add input image</div>
+      <div class="upload" id="dropZone" onclick="document.getElementById('file').click()">
+        <input type="file" id="file" accept="image/*" onchange="handleFile(this.files[0])" />
+        <div class="upload-icon">🖼️</div><h3>Drop image here or click to browse</h3>
+        <div class="hint">Best results: clear text, high resolution, cropped close to the region of interest.</div>
+      </div>
+      <div class="preview" id="preview"><img id="previewImg" alt="preview"/></div>
+      <canvas id="canvas" width="420" height="190"></canvas>
+      <div class="tools"><button class="btn btn-soft" onclick="toggleDraw()">✍️ Draw digits</button><button class="btn btn-soft" onclick="clearAll()">Clear</button></div>
+
+      <div class="section-title" style="margin-top:18px"><span class="step">3</span> Settings</div>
+      <div id="docSettings">
+        <div class="row"><div><label>Preprocessing</label><select id="preprocess"><option value="auto">Auto best pass</option><option value="clean">Clean + sharpen</option><option value="threshold">Threshold</option><option value="original">Original</option></select></div><div><label>Layout mode</label><select id="psm"><option value="6">Paragraph/block</option><option value="3">Full page auto</option><option value="4">Single column</option><option value="11">Sparse text/slides</option></select></div></div>
+        <label>Language</label><input id="lang" type="text" value="eng" />
+        <div class="check"><input id="useLlm" type="checkbox"/><span><b>Use local Ollama correction</b><br><small>Works locally only. Keep OFF on Hugging Face unless an LLM service is configured.</small></span></div>
+        <label>Ollama model</label><input id="llmModel" type="text" value="llama3.2:3b" />
+      </div>
+      <div id="numSettings" style="display:none"><label>Low confidence threshold</label><input id="numThreshold" type="number" value="55"/><div class="hint">Use this only for images mainly containing digits.</div></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="runOCR()">🔍 Run OCR pipeline</button>
+      <div class="status" id="status"></div>
+      <div class="tips"><h4>Upload tips</h4><ul><li>For slides, crop one text section and use PSM 11.</li><li>For documents, use PSM 6 or Auto with a clear screenshot.</li><li>Ollama corrects text after OCR; it cannot recover unreadable tiny text.</li></ul></div>
+    </section>
+
+    <section class="card glass result" id="result">
+      <div class="result-head"><div><div class="section-title" style="margin-bottom:4px"><span class="step">4</span> OCR output</div><div class="hint" id="resultHint">Review extracted text and low confidence regions.</div></div><button class="btn btn-soft" onclick="copyActiveText()">Copy text</button></div>
+      <div class="summary" id="summary"></div><div class="quality"><div id="qualityBar"></div></div>
+      <div class="tabs2" id="resultTabs"></div><div id="panels"></div>
+    </section>
+  </main>
+</div>
+<script>
+let mode='doc',currentB64=null,drawing=false,drawEnabled=false;const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');ctx.strokeStyle='#fff';ctx.lineWidth=13;ctx.lineCap='round';ctx.lineJoin='round';
+function setMode(m){mode=m;document.getElementById('tab-doc').classList.toggle('active',m==='doc');document.getElementById('tab-num').classList.toggle('active',m==='num');document.getElementById('docSettings').style.display=m==='doc'?'block':'none';document.getElementById('numSettings').style.display=m==='num'?'block':'none'}
+function handleFile(file){if(!file)return;const reader=new FileReader();reader.onload=e=>{currentB64=e.target.result;previewImg.src=currentB64;preview.style.display='block';canvas.style.display='none';drawEnabled=false};reader.readAsDataURL(file)}
+const dz=document.getElementById('dropZone');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');handleFile(e.dataTransfer.files[0])});
+function toggleDraw(){drawEnabled=!drawEnabled;canvas.style.display=drawEnabled?'block':'none';if(drawEnabled){preview.style.display='none';currentB64=null}}
+function pos(e){const r=canvas.getBoundingClientRect(),s=e.touches?e.touches[0]:e;return{x:(s.clientX-r.left)*(canvas.width/r.width),y:(s.clientY-r.top)*(canvas.height/r.height)}}
+canvas.addEventListener('mousedown',e=>{drawing=true;ctx.beginPath();const p=pos(e);ctx.moveTo(p.x,p.y)});canvas.addEventListener('mousemove',e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()});canvas.addEventListener('mouseup',()=>drawing=false);canvas.addEventListener('mouseleave',()=>drawing=false);canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;ctx.beginPath();const p=pos(e);ctx.moveTo(p.x,p.y)},{passive:false});canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()},{passive:false});canvas.addEventListener('touchend',()=>drawing=false);
+function clearAll(){currentB64=null;file.value='';preview.style.display='none';previewImg.src='';ctx.clearRect(0,0,canvas.width,canvas.height);result.style.display='none';status.innerHTML=''}
+async function safeJson(res){const text=await res.text();try{return JSON.parse(text)}catch(e){throw new Error(text.slice(0,250)||'Server returned non-JSON response')}}
+async function runOCR(){let b64=currentB64;if(drawEnabled)b64=canvas.toDataURL('image/png');if(!b64){status.innerHTML='<span class="error">Please upload an image or draw first.</span>';return}status.innerHTML='<span class="spinner"></span>Running preprocessing, OCR and confidence checks...';result.style.display='none';try{let endpoint,body;if(mode==='doc'){endpoint='/document-ocr';body={image_base64:b64,language:lang.value||'eng',psm:Number(psm.value),preprocess:preprocess.value,use_llm:useLlm.checked,llm_model:llmModel.value||'llama3.2:3b'}}else{endpoint='/numeric-ocr';body={image_base64:b64,low_conf_threshold:Number(numThreshold.value||55)}}const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await safeJson(res);if(!res.ok)throw new Error(data.detail||'OCR failed');status.innerHTML='<span class="ok">Done. Check confidence before using output.</span>';mode==='doc'?renderDoc(data):renderNum(data)}catch(err){status.innerHTML=`<span class="error">❌ ${err.message}</span>`}}
+function makeTabs(names){resultTabs.innerHTML='';panels.innerHTML='';names.forEach((n,i)=>{const t=document.createElement('div');t.className='pill'+(i===0?' active':'');t.textContent=n;t.onclick=()=>showPanel(i);resultTabs.appendChild(t);const p=document.createElement('div');p.className='panel'+(i===0?' active':'');p.id='panel'+i;panels.appendChild(p)})}
+function showPanel(i){document.querySelectorAll('.pill').forEach((x,j)=>x.classList.toggle('active',i===j));document.querySelectorAll('.panel').forEach((x,j)=>x.classList.toggle('active',i===j))}
+function renderDoc(d){result.style.display='block';qualityBar.style.width=Math.max(0,Math.min(100,d.average_confidence||0))+'%';summary.innerHTML=`<div class="metric"><div class="num">${d.word_count}</div><div class="lbl">Words</div></div><div class="metric"><div class="num">${d.line_count}</div><div class="lbl">Lines</div></div><div class="metric"><div class="num">${d.average_confidence}%</div><div class="lbl">Avg confidence</div></div><div class="metric"><div class="num">${d.low_confidence_words.length}</div><div class="lbl">Review words</div></div>`;makeTabs(['Extracted text','LLM corrected','Annotated proof','Lines','Review flags']);panel0.innerHTML=`<textarea readonly>${d.raw_text||''}</textarea>`;panel1.innerHTML=`<textarea readonly>${d.corrected_text||'LLM correction not enabled/available.'}</textarea>`;panel2.innerHTML=`<img class="annotated" src="${d.annotated_image}">`;panel3.innerHTML=`<div class="lines">${d.lines.map(x=>`<div class="line">${escapeHtml(x)}</div>`).join('')||'<div class="hint">No lines detected.</div>'}</div>`;panel4.innerHTML=`<div class="chips">${d.low_confidence_words.map(w=>`<span class="chip low">${escapeHtml(w.text)} · ${w.confidence}%</span>`).join('')||'<span class="chip">No low-confidence words.</span>'}</div>${d.warnings.map(w=>`<p class="error" style="margin-top:12px">⚠ ${escapeHtml(w)}</p>`).join('')}`;result.scrollIntoView({behavior:'smooth'})}
+function renderNum(d){result.style.display='block';qualityBar.style.width=Math.max(0,Math.min(100,d.average_confidence||0))+'%';summary.innerHTML=`<div class="metric"><div class="num">${d.digit_count}</div><div class="lbl">Digits</div></div><div class="metric"><div class="num">${d.average_confidence}%</div><div class="lbl">Avg confidence</div></div><div class="metric"><div class="num">${d.low_confidence_digits.length}</div><div class="lbl">Review digits</div></div><div class="metric"><div class="num">OCR</div><div class="lbl">Numeric mode</div></div>`;makeTabs(['Number','Annotated proof','Digit details']);panel0.innerHTML=`<div class="bigNumber">${d.full_number}</div><div class="words">${escapeHtml(d.in_words)}</div>${d.warnings.map(w=>`<p class="error">⚠ ${escapeHtml(w)}</p>`).join('')}`;panel1.innerHTML=`<img class="annotated" src="${d.annotated_image}">`;panel2.innerHTML=`<div class="chips">${d.digits.map(x=>`<span class="chip ${x.confidence<55?'low':''}"><b>${x.digit}</b> · ${x.confidence}%</span>`).join('')}</div>`;result.scrollIntoView({behavior:'smooth'})}
+function copyActiveText(){const t=document.querySelector('.panel.active textarea');if(t){navigator.clipboard.writeText(t.value);status.innerHTML='<span class="ok">Copied active text.</span>'}}
+function escapeHtml(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+</script>
+</body>
+</html>

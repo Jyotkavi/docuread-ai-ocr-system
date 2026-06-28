@@ -1,0 +1,11 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pillow>=10.0
+numpy>=1.24
+pydantic>=2.0
+python-multipart
+opencv-python-headless>=4.8
+pytesseract>=0.3.10
+requests>=2.31
+num2words>=0.5.13
+tensorflow>=2.13
